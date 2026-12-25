@@ -21,10 +21,10 @@ jobs:
           python-version: "3.12"
 
       - name: Install build dependencies
-        run: python -m pip install --upgrade pip melee pyinstaller
+        run: python -m pip install --upgrade pip melee pywebview pyinstaller
 
       - name: Build Windows executable
-        run: python -m PyInstaller --clean --noconfirm --onefile --noconsole --name BotMelee --collect-all melee interface_bot.py
+        run: python -m PyInstaller --clean --noconfirm --onefile --noconsole --name BotMelee --add-data "dojo.html;." --collect-all melee --collect-all webview app_dojo.py
 
       - name: Create checksum
         shell: pwsh
@@ -39,3 +39,4 @@ jobs:
           files: |
             dist/BotMelee.exe
             dist/BotMelee.exe.sha256
+

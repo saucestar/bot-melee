@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dojo du bot</title>
+<style>
+:root{--papier:#e8e6df;--encre:#141311;--gris:#6d6a62;--sceau:#b02a1f;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Shippori Mincho","Yu Mincho",serif;color:var(--encre);background:radial-gradient(ellipse at 15% 0,#f4f3ee,transparent 60%),radial-gradient(ellipse at 100% 100%,#c9c6bd,transparent 55%),var(--papier);min-height:100vh;padding:24px}
+main{max-width:1180px;margin:auto;display:grid;grid-template-columns:70px 1fr 300px;gap:28px}
+h1{writing-mode:vertical-rl;font-size:44px;letter-spacing:.2em;border-right:5px solid var(--encre);padding-right:8px;justify-self:start;align-self:start}
+h2{font-size:20px;margin-bottom:12px}
+#rack{display:grid;grid-template-columns:repeat(8,1fr);gap:18px 8px;border-top:10px solid var(--encre);border-radius:40% 60% 2px 2px/6px 4px 2px 2px;padding-top:14px;align-content:start}
+.plaque{position:relative;height:168px;border:1px solid #8b7a5c;border-radius:3px;background:repeating-linear-gradient(92deg,#d8c7a0 0 7px,#d2bf95 7px 9px);box-shadow:2px 4px 0 #14131133;font:inherit;color:var(--encre);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 2px;cursor:inherit;transition:translate .15s}
+.plaque b{writing-mode:vertical-rl;font-size:17px;font-weight:800}
+.plaque img{width:100%;height:62px;object-fit:contain;image-rendering:pixelated}
+.plaque img~b{font-size:11px;max-height:66px}
+.plaque small{font-size:11px;line-height:1.1}
+.plaque:hover,.plaque:focus-visible{translate:0 6px;outline:2px solid var(--encre)}
+.plaque[aria-pressed=true]{translate:0 10px;background:#f4f1e6}
+.plaque[aria-pressed=true]::after{content:"敵";position:absolute;bottom:30px;right:-6px;width:34px;height:34px;display:grid;place-items:center;background:var(--sceau);color:#fff;font-size:20px;border-radius:4px;rotate:-8deg}
+#rack,#rack *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M8 2q4-1 4 3v9l12 3q4 2 3 6l-3 8H12L4 20q0-4 4-2V4z' fill='%23f4f1e6' stroke='%23141311' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 9 2,pointer}
+.enso{position:relative;height:250px;display:grid;place-items:center}
+.enso svg{position:absolute;width:250px;height:250px}
+#kana{writing-mode:vertical-rl;font-size:30px;font-weight:800;max-height:170px}
+#nom{text-align:center;font-size:24px;font-weight:800;margin-bottom:14px}
+label{display:block;font-size:14px;margin:10px 0 2px}
+input[type=text],select{width:100%;font:inherit;font-size:14px;padding:4px 0;background:none;border:0;border-bottom:2px solid var(--encre)}
+.coche{display:flex;gap:8px}
+#go{width:100%;margin-top:18px;padding:14px;font:inherit;font-size:22px;font-weight:800;background:var(--encre);color:var(--papier);border:0;border-radius:3px 22px 4px 18px;cursor:pointer}
+#go.actif{background:var(--sceau)}
+#go:disabled{opacity:.45;cursor:default}
+section{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+pre{font:13px/1.6 inherit;white-space:pre-wrap;max-height:220px;overflow:auto;color:var(--gris)}
+.ligne{display:grid;grid-template-columns:150px 1fr 60px;align-items:center;gap:8px;font-size:14px}
+.trait{height:9px;background:var(--encre);border-radius:2px 9px 6px 3px}
+.trait.moins{background:var(--sceau)}
+@media(max-width:900px){main{grid-template-columns:1fr}h1{writing-mode:horizontal-tb}section{grid-column:auto;grid-template-columns:1fr}#rack{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1 lang="ja">道場</h1>
+<div><h2>Choisis l’adversaire</h2><div id="rack"></div></div>
+<aside>
+<div class="enso"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 9C30 2 7 24 9 52s27 43 52 39 34-29 29-49C87 29 79 19 70 15" fill="none" stroke="#141311" stroke-width="7" stroke-linecap="round" opacity=".88"/></svg><div id="kana" lang="ja"></div></div>
+<div id="nom"></div>
+<label for="stage">Stage</label><select id="stage"></select>
+<label for="dolphin">Dossier Slippi Dolphin</label><input type="text" id="dolphin">
+<label for="iso">Fichier ISO Melee 1.02</label><input type="text" id="iso">
+<label class="coche"><input type="checkbox" id="adaptateur">Adaptateur GameCube</label>
+<button id="go">Commencer le combat</button>
+</aside>
+<section><div><h2>Journal du dojo</h2><pre id="journal"></pre></div><div><h2>Ce que le bot a appris</h2><div id="appris"></div></div></section>
+</main><script>
+const P="Mario:MARIO:マリオ|Dr. Mario:DOC:ドクターマリオ|Luigi:LUIGI:ルイージ|Bowser:BOWSER:クッパ|Peach:PEACH:ピーチ|Yoshi:YOSHI:ヨッシー|DK:DK:ドンキー|Falcon:CPTFALCON:ファルコン|Ganondorf:GANONDORF:ガノンドロフ|Fox:FOX:フォックス|Falco:FALCO:ファルコ|Ness:NESS:ネス|Kirby:KIRBY:カービィ|Samus:SAMUS:サムス|Link:LINK:リンク|Young Link:YLINK:こどもリンク|Pikachu:PIKACHU:ピカチュウ|Pichu:PICHU:ピチュー|Jigglypuff:JIGGLYPUFF:プリン|Mewtwo:MEWTWO:ミュウツー|Game & Watch:GAMEANDWATCH:ゲーム＆ウォッチ|Marth:MARTH:マルス|Roy:ROY:ロイ".split("|").map(s=>s.split(":"));
+const S={BATTLEFIELD:"Battlefield",FINAL_DESTINATION:"Final Destination",DREAMLAND:"Dream Land",FOUNTAIN_OF_DREAMS:"Fountain of Dreams",POKEMON_STADIUM:"Pokémon Stadium",YOSHIS_STORY:"Yoshi’s Story"};
+const $=id=>document.getElementById(id);let perso="FOX",actif=false,relie=false;
+for(const[n,c,k]of P){const b=document.createElement("button");b.className="plaque";b.dataset.c=c;b.innerHTML=`<b lang="ja">${k}</b><small>${n}</small>`;b.onclick=()=>choisir(c);$("rack").append(b);const i=new Image();i.alt="";i.onload=()=>b.prepend(i);i.src="/portraits/"+c+".png"}
+for(const[v,n]of Object.entries(S))$("stage").add(new Option(n,v));
+function choisir(c){perso=c;const[n,,k]=P.find(p=>p[1]===c);$("kana").textContent=k;$("nom").textContent=n;document.querySelectorAll(".plaque").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===c));rafraichir()}
+async function api(url,corps){const r=await fetch(url,corps&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corps)});if(!r.ok)throw Error((await r.json()).erreur);return r.json()}
+async function rafraichir(){try{const e=await api("/api/etat?perso="+perso);relie=true;actif=e.actif;$("journal").textContent=e.journal.join("")||"Le dojo est calme.";
+$("appris").replaceChildren();const lignes=Object.entries(e.appris);if(!lignes.length)$("appris").textContent="Rien encore avec ce personnage. Joue un premier match.";
+for(const[sit,opts]of lignes){const t=document.createElement("p");t.textContent=sit.replace("_",", ");$("appris").append(t);for(const[nom,[g,n]]of Object.entries(opts).sort((a,b)=>b[1][0]-a[1][0])){const d=document.createElement("div");d.className="ligne";d.title=n+" essais";d.innerHTML=`<span></span><div class="trait${g<0?" moins":""}" style="width:${Math.min(100,Math.abs(g)*5)}%"></div><span>${g.toFixed(1)}</span>`;d.firstChild.textContent=nom.replace("_"," ");$("appris").append(d)}}}
+catch{relie=false;actif=false;$("journal").textContent="Aperçu seul : lance serveur_dojo.py pour démarrer un combat."}
+$("go").disabled=!relie;$("go").textContent=actif?"Arrêter le combat":"Commencer le combat";$("go").classList.toggle("actif",actif)}
+$("go").onclick=async()=>{try{await api(actif?"/api/arreter":"/api/lancer",{perso,stage:$("stage").value,dolphin:$("dolphin").value,iso:$("iso").value,adaptateur:$("adaptateur").checked});rafraichir()}catch(e){alert(e.message)}};
+(async()=>{try{const r=await api("/api/reglages");for(const k of["dolphin","iso","stage"])if(r[k])$(k).value=r[k];$("adaptateur").checked=!!r.adaptateur;if(r.perso)perso=r.perso}catch{}choisir(perso);setInterval(rafraichir,2000)})();
+</script></body></html>
+
